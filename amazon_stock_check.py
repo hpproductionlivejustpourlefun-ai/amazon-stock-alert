@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -149,5 +150,27 @@ def check_stock() -> None:
         json.dump({"available": available}, file)
 
 
+def send_test_telegram() -> None:
+    """Envoie un message de test sans consulter Amazon ni modifier l’état du stock."""
+    notify(
+        "TEST DE L’ALERTE AMAZON\n\n"
+        "La connexion Telegram fonctionne.\n"
+        "Ce message est un test : aucune disponibilité réelle n’est confirmée.\n\n"
+        f"Produit surveillé : {URL}"
+    )
+    print("Message de test Telegram envoyé.")
+
+
 if __name__ == "__main__":
-    check_stock()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--test-telegram",
+        action="store_true",
+        help="Envoie un message de test Telegram sans vérifier Amazon.",
+    )
+    args = parser.parse_args()
+
+    if args.test_telegram:
+        send_test_telegram()
+    else:
+        check_stock()
