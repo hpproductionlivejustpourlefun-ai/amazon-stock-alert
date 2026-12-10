@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Envoyer un message de test Telegram au lieu de vérifier Amazon"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,10 +43,18 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Check Amazon stock
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.test_telegram == false }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python amazon_stock_check.py
+
+      - name: Send Telegram test
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_telegram == true }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python amazon_stock_check.py --test-telegram
 
       - name: Save stock state
         uses: actions/cache/save@v4
